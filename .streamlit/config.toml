@@ -1,0 +1,18 @@
+# Page theme: same Scandinavian / hygge colours and fonts as the portfolio website.
+[theme]
+base = "light"
+primaryColor = "#9c5a3c"            # cinnamon accent
+backgroundColor = "#f7f2ea"         # linen
+secondaryBackgroundColor = "#efe7db"
+textColor = "#2b211b"               # espresso
+font = "Figtree:https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap"
+headingFont = "Fraunces:https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&display=swap"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"   # hide developer menu (Deploy button) for visitors

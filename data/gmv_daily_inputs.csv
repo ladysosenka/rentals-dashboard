@@ -1,0 +1,8 @@
+weekday,total_rides,avg_minutes_per_ride,pause_minutes,reservation_minutes,promo_discount
+Monday,1200.0,10.2,65.0,23.0,0.05
+Tuesday,1340.0,10.4,34.0,30.0,0.05
+Wednesday,1540.0,10.1,55.0,42.0,0.05
+Thursday,1780.0,11.0,40.0,23.0,0.05
+Friday,2000.0,11.3,78.0,20.0,0.05
+Saturday,2050.0,11.5,105.0,50.0,0.05
+Sunday,1340.0,9.8,56.0,13.0,0.05
