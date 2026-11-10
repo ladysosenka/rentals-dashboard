@@ -7,12 +7,18 @@ all words live in src/rentals_dashboard/i18n.py (English + Polish).
 Open the page with ?lang=pl at the end of the address to start in Polish.
 """
 
+import sys
+from pathlib import Path
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from rentals_dashboard import analysis as a
-from rentals_dashboard.i18n import (
+# Let Python find our own code in src/ (needed when the app runs on a web server).
+sys.path.insert(0, str(Path(__file__).parent / "src"))
+
+from rentals_dashboard import analysis as a  # noqa: E402  (import after the path fix)
+from rentals_dashboard.i18n import (  # noqa: E402
     WEEKDAY_NAMES,
     WEEKDAY_PL_LOCATIVE,
     WEEKDAY_SHORT,
@@ -32,6 +38,7 @@ INK_MUTED = "#6b5d52"    # secondary text
 GRID = "#e6ddd0"         # hairline grid
 SERIES_1 = "#a8582f"     # cinnamon - every single-series chart
 SERIES_2 = "#3b7cb8"     # blue - second series (weekend)
+BASELINE = "#cdbfb0"     # muted beige - "actual" bars, so the scenario stands out
 HEAT = [                 # one-hue sequential ramp: light = few rides, dark = many
     [0.0, "#f8efe6"], [0.25, "#ecc9ab"], [0.5, "#d69a6f"],
     [0.75, "#ae6236"], [1.0, "#5e2c12"],
@@ -323,6 +330,72 @@ st.dataframe(
     use_container_width=True,
 )
 st.caption(t("foa_note", lang, salary=fmt_num(a.MONTHLY_GROSS_SALARY_EUR, lang)))
+
+
+# ------------------------------------------------------------------ scenario planner
+st.header(t("sec_scenario", lang), divider="gray")
+st.markdown(t("sc_intro", lang))
+
+
+def signed(value: float, formatter) -> str:
+    """Put a + or - in front, e.g. '+€1,234.56'. st.metric colours the change by this sign."""
+    sign = "-" if value < 0 else "+"
+    return sign + formatter(abs(value))
+
+
+prices = dict(zip(data["gmv_prices"]["item"], data["gmv_prices"]["eur"]))
+left, right = st.columns(2, gap="large")
+
+with left:
+    st.subheader(t("sc_pricing", lang))
+    unlock = st.slider(t("sc_unlock", lang), 0.0, 1.5, float(prices["Unlock fee"]), 0.05, format="%.2f")
+    per_min = st.slider(t("sc_minute", lang), 0.10, 0.30, float(prices["Price per minute"]), 0.01, format="%.2f")
+    promo = st.slider(t("sc_promo", lang), 0, 20, int(round(gmv["promo_discount"].iloc[0] * 100)), 1)
+
+    scenario = a.gmv_scenario(data["gmv_daily_inputs"], data["gmv_prices"],
+                              unlock_fee=unlock, price_per_minute=per_min, promo_discount=promo / 100)
+    change = scenario["gmv"].sum() - total_gmv
+    st.metric(
+        t("sc_gmv", lang), fmt_eur(scenario["gmv"].sum(), lang),
+        delta=None if abs(change) < 0.005 else  # no change -> no arrow
+        f"{signed(change, lambda v: fmt_eur(v, lang))} ({signed(change / total_gmv, lambda v: fmt_pct(v, lang))}) {t('sc_vs_actual', lang)}",
+    )
+    days = [short[d] for d in gmv["weekday"]]
+    fig = go.Figure()
+    for name, values, color in [(t("sc_actual", lang), gmv["gmv"], BASELINE),
+                                (t("sc_scenario", lang), scenario["gmv"], SERIES_1)]:
+        fig.add_trace(go.Bar(
+            x=days, y=values, name=name, marker_color=color, marker_cornerradius=4,
+            customdata=[fmt_eur(v, lang) for v in values],
+            hovertemplate="%{x} · " + name + ": %{customdata}<extra></extra>",
+        ))
+    style(fig, t("sc_chart", lang))
+    fig.update_layout(showlegend=True, barmode="group", bargap=0.35, bargroupgap=0.08,
+                      legend=dict(orientation="h", y=1.02, x=0, yanchor="bottom", title=None),
+                      margin=dict(t=80))
+    fig.update_yaxes(title=t("ax_eur", lang))
+    st.plotly_chart(fig, use_container_width=True)
+    st.caption(t("sc_pricing_note", lang))
+
+with right:
+    st.subheader(t("sc_team", lang))
+    current_avg = swaps["swaps"].mean()
+    target = st.slider(t("sc_avg", lang), 60, 110, int(round(current_avg)), 1)
+    new_cost = a.cost_per_swap_at(target, swaps)
+    old_cost = a.team_cost_per_swap(swaps)
+    monthly = target * len(swaps) * a.WEEKS_PER_MONTH
+    old_monthly = swaps["swaps"].sum() * a.WEEKS_PER_MONTH
+    m1, m2 = st.columns(2)
+    m1.metric(t("sc_cost", lang), fmt_eur(new_cost, lang),
+              delta=None if abs(new_cost - old_cost) < 0.005 else
+              f"{signed(new_cost - old_cost, lambda v: fmt_eur(v, lang))} {t('sc_vs_actual', lang)}",
+              delta_color="inverse")  # lower cost = good = green
+    m2.metric(t("sc_monthly", lang), fmt_num(monthly, lang),
+              delta=None if abs(monthly - old_monthly) < 0.5 else
+              f"{signed(monthly - old_monthly, lambda v: fmt_num(v, lang))} {t('sc_vs_actual', lang)}")
+    st.caption(t("sc_team_note", lang, people=swaps["foa"].nunique(), shifts=len(swaps),
+                 current=fmt_num(current_avg, lang, 1), best=fmt_num(best["avg_per_shift"], lang, 1),
+                 best_cost=fmt_eur(a.cost_per_swap_at(best["avg_per_shift"], swaps), lang)))
 
 
 # ------------------------------------------------------------------ data quality

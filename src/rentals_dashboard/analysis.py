@@ -102,7 +102,43 @@ def gmv_by_day(daily: pd.DataFrame, prices: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def gmv_scenario(
+    daily: pd.DataFrame,
+    prices: pd.DataFrame,
+    unlock_fee: float | None = None,
+    price_per_minute: float | None = None,
+    promo_discount: float | None = None,
+) -> pd.DataFrame:
+    """'What if' version of gmv_by_day: change a price or the discount, keep the rest.
+
+    Leave an argument as None to keep the original value.
+    IMPORTANT ASSUMPTION: the number and length of rides stay the same. In real
+    life higher prices usually mean fewer rides, so read this as an upper bound.
+    """
+    new_prices = prices.copy().set_index("item")
+    if unlock_fee is not None:
+        new_prices.loc["Unlock fee", "eur"] = unlock_fee
+    if price_per_minute is not None:
+        new_prices.loc["Price per minute", "eur"] = price_per_minute
+    new_daily = daily.copy()
+    if promo_discount is not None:
+        new_daily["promo_discount"] = promo_discount
+    return gmv_by_day(new_daily, new_prices.reset_index())
+
+
 # ---------------------------------------------------------------- field team
+def cost_per_swap_at(avg_swaps_per_shift: float, swaps: pd.DataFrame) -> float:
+    """Team cost per swap if every shift reached `avg_swaps_per_shift`.
+
+    Same people and the same number of shifts as in the data; only productivity changes.
+    """
+    n_people = swaps["foa"].nunique()
+    monthly_salaries = n_people * MONTHLY_GROSS_SALARY_EUR
+    monthly_swaps = avg_swaps_per_shift * len(swaps) * WEEKS_PER_MONTH
+    return monthly_salaries / monthly_swaps
+
+
+
 def swaps_summary(swaps: pd.DataFrame) -> pd.DataFrame:
     """Per FOA: weekly swaps, shifts worked, average per shift, salary cost per swap."""
     s = swaps.groupby("foa").agg(

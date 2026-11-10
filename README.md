@@ -16,6 +16,7 @@ A bilingual (English / Polish) operations dashboard for one week of e-scooter re
 
 ## Features
 - KPI tiles, a weekday × hour demand heatmap, a weekday vs weekend profile, revenue, team productivity and data quality checks.
+- **Scenario planner ("what if?")**: move sliders for the unlock fee, price per minute, promo discount and team productivity, and see the effect on weekly GMV, cost per swap and monthly swap capacity.
 - **EN / PL switch.** Numbers are formatted for each language (`24,853.51` vs `24 853,51`). Add `?lang=pl` to the address to open the page in Polish.
 - Every chart has hover tooltips and a "show as table" view. Chart colours were checked for colour-blind readers.
 - Automated tests confirm every headline number matches the original Excel workbook.
@@ -51,6 +52,7 @@ The original workbook is **not** in this repository. To re-create `data/`, place
 - GMV = (rides × unlock fee + rides × minutes × price per minute + pause and reservation minutes × their rates) × (1 − promo discount).
 - Cost per swap = monthly gross salary (€2,900) ÷ (weekly swaps × 4). One month is taken as 4 working weeks.
 - An hour is flagged as a possible data gap when it is below 25% of the median for the same hour on other weekdays.
+- Scenario planner: ride numbers and lengths are kept constant (no price elasticity), so a price rise shows a best case. Team scenarios keep the same 6 people, 36 shifts a week and the same salary.
 - The GMV inputs (11,250 rides) are a separate dataset from the hourly ride data (22,311 rides), so the two totals are not directly comparable.
 
 ## Built with
@@ -61,6 +63,7 @@ Python 3.12 · pandas · Plotly · Streamlit · pytest · uv
 - How Excel tools map to pandas: pivot tables → `pivot_table`, `AVERAGE`/`SUM` by group → `groupby`, highlighting duplicates → `duplicated`.
 - Testing analysis results against a trusted source (the original workbook).
 - Building one app in two languages, including local number formats and Polish grammar.
+- Turning analysis into decision support: sliders that answer "what if we change X?" and are tested to equal the actual week when nothing changes.
 - Anonymising identifiers while keeping the patterns (duplicates) that the analysis needs.
 
 ---

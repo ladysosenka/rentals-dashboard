@@ -86,6 +86,33 @@ TEXTS: dict[str, dict[str, str]] = {
     "weekday": {"en": "Weekday (Mon–Fri)", "pl": "Dzień roboczy (pn–pt)"},
     "weekend": {"en": "Weekend (Sat–Sun)", "pl": "Weekend (sb–nd)"},
     "show_table": {"en": "Show as table", "pl": "Pokaż jako tabelę"},
+    # ---------------------------------------------------------- scenario planner
+    "sec_scenario": {"en": "Scenario planner: what if?", "pl": "Symulacja: co jeśli?"},
+    "sc_intro": {
+        "en": "Move the sliders to test a decision before making it. Everything else stays as in the actual week.",
+        "pl": "Przesuń suwaki, aby sprawdzić decyzję przed jej podjęciem. Wszystko inne zostaje jak w rzeczywistym tygodniu.",
+    },
+    "sc_pricing": {"en": "Pricing", "pl": "Cennik"},
+    "sc_unlock": {"en": "Unlock fee (EUR)", "pl": "Opłata za odblokowanie (EUR)"},
+    "sc_minute": {"en": "Price per minute (EUR)", "pl": "Cena za minutę (EUR)"},
+    "sc_promo": {"en": "Promo discount (%)", "pl": "Rabat promocyjny (%)"},
+    "sc_gmv": {"en": "Weekly GMV in this scenario", "pl": "GMV tygodniowo w tym scenariuszu"},
+    "sc_vs_actual": {"en": "vs actual", "pl": "vs rzeczywistość"},
+    "sc_actual": {"en": "Actual", "pl": "Rzeczywiste"},
+    "sc_scenario": {"en": "Scenario", "pl": "Scenariusz"},
+    "sc_chart": {"en": "GMV per day: actual vs scenario (EUR)", "pl": "GMV dziennie: rzeczywiste vs scenariusz (EUR)"},
+    "sc_pricing_note": {
+        "en": "Assumes the number and length of rides do not change. In reality, higher prices usually mean fewer rides, so treat a price rise as a best case.",
+        "pl": "Zakłada, że liczba i długość przejazdów się nie zmieniają. W rzeczywistości wyższe ceny zwykle oznaczają mniej przejazdów, więc podwyżkę traktuj jako najlepszy możliwy wynik.",
+    },
+    "sc_team": {"en": "Field team productivity", "pl": "Wydajność zespołu terenowego"},
+    "sc_avg": {"en": "Average swaps per shift (whole team)", "pl": "Średnia liczba wymian na zmianę (cały zespół)"},
+    "sc_cost": {"en": "Cost per swap in this scenario", "pl": "Koszt wymiany w tym scenariuszu"},
+    "sc_monthly": {"en": "Swaps per month", "pl": "Wymiany miesięcznie"},
+    "sc_team_note": {
+        "en": "Same {people} people, same {shifts} shifts a week, same salary. Today the team averages {current} swaps per shift. If everyone matched the best performer ({best}), cost per swap would drop to {best_cost}.",
+        "pl": "Te same {people} osób, te same {shifts} zmian w tygodniu, ta sama pensja. Obecnie zespół ma średnio {current} wymian na zmianę. Gdyby wszyscy osiągali wynik najlepszej osoby ({best}), koszt wymiany spadłby do {best_cost}.",
+    },
     # ---------------------------------------------------------- data quality
     "dq_gap_title": {"en": "Suspected capture gap", "pl": "Podejrzana luka w danych"},
     "dq_gap": {
@@ -140,6 +167,7 @@ TEXTS: dict[str, dict[str, str]] = {
 - **Checked against Excel:** automated tests confirm every headline number matches the original workbook.
 - **Assumptions:** one month = 4 working weeks; one shift = 8 hours; monthly gross salary EUR {salary} per FOA; an empty swap cell = day off.
 - **Anomaly rule:** a weekday hour is flagged when it is below 25% of the median of the same hour on the other weekdays.
+- **Scenario planner:** ride numbers and lengths stay as in the actual week (no price elasticity), so a price rise is a best case. Team scenarios keep the same people, shifts and salary.
 - **Privacy:** company name removed; QR codes, VINs and licence plates replaced with made-up codes (duplicates preserved).
 """,
         "pl": """
@@ -148,6 +176,7 @@ TEXTS: dict[str, dict[str, str]] = {
 - **Sprawdzone z Excelem:** automatyczne testy potwierdzają, że każda kluczowa liczba zgadza się z oryginalnym skoroszytem.
 - **Założenia:** miesiąc = 4 tygodnie pracy; zmiana = 8 godzin; miesięczna pensja brutto {salary} EUR na osobę; pusta komórka wymian = dzień wolny.
 - **Reguła anomalii:** godzina w dzień roboczy jest oznaczana, gdy ma mniej niż 25% mediany tej samej godziny w pozostałe dni robocze.
+- **Symulacja:** liczba i długość przejazdów zostają jak w rzeczywistym tygodniu (bez elastyczności cenowej), więc podwyżka to najlepszy możliwy wynik. Scenariusze zespołu zakładają te same osoby, zmiany i pensje.
 - **Prywatność:** usunięta nazwa firmy; kody QR, VIN i tablice zastąpione wymyślonymi kodami (duplikaty zachowane).
 """,
     },
