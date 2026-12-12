@@ -380,10 +380,14 @@ with left:
 with right:
     st.subheader(t("sc_team", lang))
     current_avg = swaps["swaps"].mean()
-    target = st.slider(t("sc_avg", lang), 60, 110, int(round(current_avg)), 1)
-    new_cost = a.cost_per_swap_at(target, swaps)
+    start = int(round(current_avg))
+    target = st.slider(t("sc_avg", lang), 60, 110, start, 1)
+    # The slider moves in whole swaps, but the real average (81.75) is not a whole number.
+    # At the starting position use the real average, so "nothing changed" equals the actual week.
+    scenario_avg = current_avg if target == start else target
+    new_cost = a.cost_per_swap_at(scenario_avg, swaps)
     old_cost = a.team_cost_per_swap(swaps)
-    monthly = target * len(swaps) * a.WEEKS_PER_MONTH
+    monthly = scenario_avg * len(swaps) * a.WEEKS_PER_MONTH
     old_monthly = swaps["swaps"].sum() * a.WEEKS_PER_MONTH
     m1, m2 = st.columns(2)
     m1.metric(t("sc_cost", lang), fmt_eur(new_cost, lang),
