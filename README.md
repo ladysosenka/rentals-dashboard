@@ -1,6 +1,8 @@
-# 🛴 Micromobility Rentals: Operations Analysis
+# Scooter Operations Dashboard
 
 A bilingual (English / Polish) operations dashboard for one week of e-scooter rental data. It covers when people ride, how much revenue each day brings, how productive the field team is, and which data problems need fixing before anyone trusts the totals.
+
+[Live dashboard — EN](https://rentals-dashboard-v2bnqhnaytsjyehyjdrupz.streamlit.app/?lang=en) · [Dashboard — PL](https://rentals-dashboard-v2bnqhnaytsjyehyjdrupz.streamlit.app/?lang=pl) · [Portfolio](https://ladysosenka.github.io/portfolio-website/)
 
 ![Dashboard screenshot](docs/screenshot.png)
 
@@ -65,6 +67,19 @@ Python 3.12 · pandas · Plotly · Streamlit · pytest · uv
 - Building one app in two languages, including local number formats and Polish grammar.
 - Turning analysis into decision support: sliders that answer "what if we change X?" and are tested to equal the actual week when nothing changes.
 - Anonymising identifiers while keeping the patterns (duplicates) that the analysis needs.
+
+## Po polsku
+
+**Dashboard operacyjny hulajnóg** to dwujęzyczna analiza tygodnia danych z wypożyczalni: popytu, przychodów, wydajności zespołu terenowego i jakości danych.
+
+Projekt zaczął się od zadania analitycznego rozwiązanego w Excelu. Przebudowałam je w Pythonie, aby obliczenia były powtarzalne, a wyniki można było filtrować i sprawdzać w interaktywnym dashboardzie.
+
+- Mapa popytu według dnia i godziny pomaga planować obsadę i prace serwisowe.
+- Analiza wskazuje możliwą lukę w danych oraz pojazdy z powielonymi identyfikatorami.
+- Symulator „co jeśli” pokazuje wpływ cen, rabatów i produktywności przy jawnych założeniach.
+- Identyfikatory pojazdów zostały zastąpione przykładowymi; oryginalnego skoroszytu nie ma w repozytorium.
+
+[Otwórz wersję polską](https://rentals-dashboard-v2bnqhnaytsjyehyjdrupz.streamlit.app/?lang=pl). Lokalnie: `uv run streamlit run app.py --server.address localhost`. Testy: `uv run pytest`.
 
 ---
 Author: **Monika Sosnowska** · [Portfolio](https://ladysosenka.github.io/portfolio-website/?lang=en)
